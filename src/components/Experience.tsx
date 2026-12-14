@@ -4,7 +4,7 @@ import { Building2, Calendar, Smartphone, Globe, ChevronRight, Briefcase, ArrowU
 import { portfolioData } from "../data";
 
 export function Experience() {
-  const [filter, setFilter] = useState<"All" | "React Native" | "React Js">("All");
+  const [filter, setFilter] = useState<"All" | "React Native" | "React.js / Next.js">("All");
 
   const allProjects = portfolioData.experience.flatMap((exp) =>
     exp.projects.map((proj) => ({ 
@@ -35,7 +35,7 @@ export function Experience() {
           Work Experience
         </h2>
         <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base mt-2.5 leading-relaxed">
-          Over 8 years building, optimizing, and maintaining enterprise React Native & React.js applications.
+          Over 8 years building, optimizing, and shipping cross-platform React Native &amp; React.js / Next.js applications.
         </p>
       </motion.div>
 
@@ -105,7 +105,7 @@ export function Experience() {
 
           {/* Interactive Filter Tabs with Micro-animations */}
           <div className="flex items-center gap-1.5 p-1.5 bg-slate-200/70 dark:bg-[#0b0f19] rounded-xl border border-slate-300/80 dark:border-slate-800 w-fit">
-            {(["All", "React Native", "React Js"] as const).map((tab) => {
+            {(["All", "React Native", "React.js / Next.js"] as const).map((tab) => {
               const active = filter === tab;
               return (
                 <motion.button

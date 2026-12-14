@@ -197,7 +197,10 @@ export function About() {
                   whileHover={{ y: -3 }}
                   key={cat.title}
                   className={`p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111827] shadow-xs hover:border-[#61dafb]/40 transition-colors ${
-                    idx === 2 ? "sm:col-span-2" : ""
+                    portfolioData.skillCategories.length % 2 === 1 &&
+                    idx === portfolioData.skillCategories.length - 1
+                      ? "sm:col-span-2"
+                      : ""
                   }`}
                 >
                   <h4 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-slate-100 mb-3.5 pb-2 border-b border-slate-100 dark:border-slate-800 font-mono text-[#0284c7] dark:text-[#61dafb]">

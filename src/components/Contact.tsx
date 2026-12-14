@@ -147,9 +147,9 @@ export function Contact() {
                   <MapPin size={18} />
                 </div>
                 <div>
-                  <p className="text-[11px] font-mono text-slate-400 dark:text-slate-500 font-medium">Location</p>
+                  <p className="text-[11px] font-mono text-slate-400 dark:text-slate-500 font-medium">Location & Availability</p>
                   <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100">
-                    {portfolioData.address}
+                    {portfolioData.address} · {portfolioData.availability}
                   </p>
                 </div>
               </div>

@@ -19,29 +19,83 @@ export function Hero() {
   const [downloading, setDownloading] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
 
+  const triggerBlobDownload = (buffer: ArrayBuffer, filename: string) => {
+    const blob = new Blob([buffer], { type: "application/pdf" });
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = blobUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+  };
+
+  const fetchVerifiedPdf = async (url: string, init?: RequestInit): Promise<ArrayBuffer | null> => {
+    try {
+      const response = await fetch(url, init);
+      if (!response.ok) return null;
+      const buffer = await response.arrayBuffer();
+      if (buffer.byteLength < 5) return null;
+      const header = new Uint8Array(buffer, 0, 4);
+      // Verify "%PDF" magic bytes so HTML redirects/404 pages are never saved as .pdf
+      if (header[0] === 0x25 && header[1] === 0x50 && header[2] === 0x44 && header[3] === 0x46) {
+        return buffer;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  };
+
   const handleDownload = async () => {
     setDownloading(true);
+    const filename = "Sreehari_S_Resume.pdf";
+    const resumeId = portfolioData.resumeDriveId || "18Y2Bf8_uhNdwUW7ZNcoMLaL-lBRM7BVA";
 
     try {
-      const localUrl = portfolioData.resumeLocalPdf || "/Sreehari_S_CV.pdf";
-      const response = await fetch(localUrl, { method: "HEAD" });
+      const localCandidates = [
+        portfolioData.resumeLocalPdf || "/assets/aistudio/Sreehari_S_-_Resume_76e5ddbd.pdf",
+        "/Sreehari_S_CV.pdf",
+      ];
 
-      if (response.ok) {
-        const link = document.createElement("a");
-        link.href = localUrl;
-        link.download = "Sreehari_S_CV.pdf";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
+      for (const localUrl of localCandidates) {
+        const pdfBuffer = await fetchVerifiedPdf(localUrl, {
+          credentials: "same-origin",
+          cache: "no-store",
+        });
+        if (pdfBuffer) {
+          triggerBlobDownload(pdfBuffer, filename);
+          setDownloadSuccess(true);
+          setTimeout(() => setDownloadSuccess(false), 3000);
+          return;
+        }
+      }
+
+      const driveDownloadUrl =
+        resumeId.length > 35
+          ? `https://docs.google.com/document/d/${resumeId}/export?format=pdf`
+          : `https://drive.usercontent.google.com/download?id=${resumeId}&export=download&confirm=t`;
+
+      const remoteBuffer = await fetchVerifiedPdf(driveDownloadUrl, { mode: "cors" });
+      if (remoteBuffer) {
+        triggerBlobDownload(remoteBuffer, filename);
         setDownloadSuccess(true);
         setTimeout(() => setDownloadSuccess(false), 3000);
         return;
       }
-      throw new Error("Local file not reachable, falling back to Google Drive");
-    } catch {
-      const resumeId = portfolioData.resumeDriveId || "1umVv6fiezeHv7DKhBw3ep0r1P6dmSwTf";
-      const driveUrl = `https://drive.google.com/uc?export=download&id=${resumeId}`;
-      window.open(driveUrl, "_blank", "noopener,noreferrer");
+
+      const fallbackUrl =
+        resumeId.length > 35
+          ? `https://docs.google.com/document/d/${resumeId}/export?format=pdf`
+          : `https://drive.google.com/uc?export=download&id=${resumeId}`;
+      const link = document.createElement("a");
+      link.href = fallbackUrl;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
       setDownloadSuccess(true);
       setTimeout(() => setDownloadSuccess(false), 3000);
     } finally {
@@ -91,7 +145,7 @@ export function Hero() {
             <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">·</span>
             <span className="inline-flex items-center gap-1 text-slate-500 dark:text-slate-400">
               <MapPin size={12} className="text-[#0284c7] dark:text-[#61dafb]" />
-              {portfolioData.address}
+              {portfolioData.address} · {portfolioData.availability}
             </span>
           </motion.div>
 
@@ -112,7 +166,7 @@ export function Hero() {
               >
                 <ReactLogo className="w-6 h-6 text-[#0284c7] dark:text-[#61dafb]" />
               </motion.span>
-              <span>React Native & React.js Specialist</span>
+              <span>React Native, React.js &amp; TypeScript</span>
             </p>
           </motion.div>
 
@@ -246,7 +300,7 @@ export function Hero() {
                 <div className="absolute bottom-4 left-4 right-4 text-white">
                   <p className="font-display font-bold text-xl">{portfolioData.name}</p>
                   <p className="text-xs text-[#61dafb] font-mono mt-0.5">Senior Software Engineer</p>
-                  <p className="text-[11px] text-slate-300 mt-1">Specializing in React Native & React.js</p>
+                  <p className="text-[11px] text-slate-300 mt-1">React Native, React.js, Next.js &amp; TypeScript</p>
                 </div>
               </div>
             </div>
@@ -303,9 +357,9 @@ export function Hero() {
             className="p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-[#111827]/40 backdrop-blur-sm shadow-xs hover:border-[#61dafb]/40 transition-colors"
           >
             <span className="font-mono text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tabular-nums">
-              {metric.value.replace(/[^0-9]/g, "")}
+              {metric.value.match(/^[~]?[0-9.]+/)?.[0] ?? metric.value}
               <span className="text-[#0284c7] dark:text-[#61dafb]">
-                {metric.value.includes("+") ? "+" : "%"}
+                {metric.value.replace(/^[~]?[0-9.]+/, "")}
               </span>
             </span>
             <p className="text-sm font-bold text-slate-800 dark:text-slate-200 mt-1">
